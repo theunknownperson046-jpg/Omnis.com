@@ -12,12 +12,14 @@
     <H3>Balance: {{ Balance }}</H3>
     <form action="/trans" method="post">
     <label>Transaction</label><br>
-    <input
-        type="To"
-        name="to"
-        placeholder="Recipient Username"
-        required
-    >
+    <select name="to" required>
+        <option value="" disabled selected>-- Select user to transfer to --</option>
+            {% for user in uid %}
+                {% if user != login %}
+                    <option value="{{ user }}">{{ user }}</option>
+                {% endif %}
+            {% endfor %}
+    </select>
     <br><br>
     <label>Amount</label><br>
     <input

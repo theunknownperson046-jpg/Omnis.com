@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request, Form
+from fastapi import FastAPI, Request, Form, Path
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse, HTMLResponse
@@ -24,18 +24,19 @@ app.add_middleware(
 )
 
 uid = {
-    "admin": "password",
+    "test2": "password",
     "test": "test123"
 }
 
 bal = {
-    "admin": 1000.0,
-    "test": 500.0
+    "test": 500.0,
+    "test2": 750.0
 }
 
 USERNAME = os.getenv("APP_USERNAME")
 PASSWORD = os.getenv("APP_PASSWORD")
 VERIFY = os.getenv("VERIFY")
+ADMIN = os.getenv("ADMIN", "False")
 
 app.mount(
     "/static",
@@ -56,11 +57,16 @@ async def home(request: Request):
                 url="/dashboard",
                 status_code=303
             )
+        if request.session.get("ADMIN"):
+            return RedirectResponse(
+                url="/admin",
+                status_code=303
+            )
 
         return templates.TemplateResponse(
             request=request,
             name="index.html",
-            context={"title": "FastAPI Application"}
+            context={"title": "Welcome Back!"}
         )
 
 @app.get("/dashboard", response_class=HTMLResponse)
@@ -73,13 +79,26 @@ async def dashboard(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
-        context={"verified": True, "title": "FastAPI Application", "login": request.session.get("APP_USERNAME"), "Balance": "$" + str(bal[request.session.get("APP_USERNAME")])}
+        context={"verified": True, "title": "FastAPI Application", "login": request.session.get("APP_USERNAME"), "Balance": "$" + str(bal[request.session.get("APP_USERNAME")]), "uid" : uid}
+    )
+
+@app.get("/admin", response_class=HTMLResponse)
+async def admin(request: Request):
+    if not request.session.get("ADMIN"):
+        return RedirectResponse(
+            url="/",
+            status_code=303
+        )
+    return templates.TemplateResponse(
+        request=request,
+        name="admin.html",
+        context={"bal": bal, "verified" : True, "uid" : uid}
     )
 
 @app.post("/trans")
 async def transaction(request: Request, amount: float = Form(...), to: str = Form(...)):
     username = request.session.get("APP_USERNAME")
-    if username in bal and to in bal and bal[username] >= amount:
+    if username in bal and to in bal and bal[username] >= amount and amount > 0 and to != username:
         bal[username] -= amount
         bal[to] += amount
     return RedirectResponse(url="/dashboard", status_code=303)
@@ -90,6 +109,9 @@ async def login_user(request: Request, login: str = Form(...), password: str = F
         request.session["APP_USERNAME"] = login
         request.session["VERIFY"] = True
         return RedirectResponse(url="/dashboard", status_code=302)
+    elif login == "admin" and password == "password":
+        request.session["ADMIN"] = True
+        return RedirectResponse(url="/admin", status_code=302)
     else:
         return templates.TemplateResponse(
             request=request,
@@ -101,6 +123,51 @@ async def login_user(request: Request, login: str = Form(...), password: str = F
 async def logout(request: Request):
     request.session.clear()
     return RedirectResponse(url="/", status_code=303)
+
+@app.post("/Cuid/{user}")
+async def change_user_id(request: Request, new_user: str = Form(...), user : str = Path(...)):
+    if not request.session.get("ADMIN"):
+        return RedirectResponse(url="/", status_code=303)
+    if user in uid and new_user not in uid:
+        uid[new_user] = uid.pop(user)
+        if user in bal:
+            bal[new_user] = bal.pop(user)
+
+    return RedirectResponse(url="/admin", status_code=303)
+
+@app.post("/Cpas/{user}")
+async def change_pass(request: Request, new_pass: str = Form(...), user : str = Path(...)):
+    if not request.session.get("ADMIN"):
+        return RedirectResponse(url="/", status_code=303)
+    if user in uid:
+        uid[user] = new_pass
+    return RedirectResponse(url="/admin", status_code=303)
+
+@app.post("/Cbal/{user}")
+async def change_bal(request: Request, new_bal: float = Form(...), user : str = Path(...)):
+    if not request.session.get("ADMIN"):
+        return RedirectResponse(url="/", status_code=303)
+    if user in bal:
+        bal[user] = new_bal
+    return RedirectResponse(url="/admin", status_code=303)
+
+@app.post("/add_user")
+async def add_user(request: Request, new_user: str = Form(...), new_pass: str = Form(...), new_bal: float = Form(...)):
+    if not request.session.get("ADMIN"):
+        return RedirectResponse(url="/", status_code=303)
+    if new_user not in uid and new_user != "admin":
+        uid[new_user] = new_pass
+        bal[new_user] = new_bal
+    return RedirectResponse(url="/admin", status_code=303)
+
+@app.post("/delete_user")
+async def delete_user(request: Request, user: str = Form(...)):
+    if not request.session.get("ADMIN"):
+        return RedirectResponse(url="/", status_code=303)
+    if user in uid and user in bal:
+        del uid[user]
+        del bal[user]
+    return RedirectResponse(url="/admin", status_code=303)
 
 @app.get("/api/status")
 async def status():
