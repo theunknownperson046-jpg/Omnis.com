@@ -5,7 +5,7 @@ from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.responses import Response
 from starlette.middleware.sessions import SessionMiddleware
 from DataBase import get_connection
-from initialise import initialise
+from Initialise import initialise
 from contextlib import asynccontextmanager
 import os
 
