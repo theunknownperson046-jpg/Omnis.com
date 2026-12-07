@@ -5,9 +5,16 @@ from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.responses import Response
 from starlette.middleware.sessions import SessionMiddleware
 from DataBase import get_connection
+from initialise import initialise
+from contextlib import asynccontextmanager
 import os
 
 connection = get_connection()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    initialise()
+    yield
 
 app = FastAPI(
     title="FastAPI Learning",
