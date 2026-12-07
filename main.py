@@ -1,5 +1,3 @@
-from tkinter.filedialog import test
-
 from fastapi import FastAPI, Request, Form, Path
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
