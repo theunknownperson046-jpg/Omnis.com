@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static-test', path='css/dashboard.css') }}">
+</head>
+<body>
+    {% if verified%}
+    <h2>Welcome, {{ login }}!</h2>
+    <H3>Balance: {{ Balance }}</H3>
+    <form action="/trans" method="post">
+        <label>Transaction</label><br>
+        <select name="to" required>
+            <option value="" disabled selected>-- Select user to transfer to --</option>
+                {% for user in uid %}
+                    {% if user != login %}
+                        <option value="{{ user }}">{{ user }}</option>
+                    {% endif %}
+                {% endfor %}
+        </select>
+        <br><br>
+        <label>Amount</label><br>
+        <input
+            type="Number"
+            name="amount"
+            placeholder="1000"
+            step="any"
+            required
+        >
+        <br><br>
+        <button type="submit">Check</button>
+    </form>
+    <form action="/logout" method="post">
+        <button class="top-right-btn">Logout</button>
+    </form>
+    {% endif %}
+    {% if not verified %}
+    <h1>Illegal Access</h1>
+    <p style="color: red;">You are not authorized to access this page.</p>
+    {% endif %}
+</body> 

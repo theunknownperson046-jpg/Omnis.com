@@ -1,32 +1,23 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - Page Not Found</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', path='css/style-not-found.css') }}">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>404 — OMNIS</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/omnis.css') }}">
 </head>
 <body>
-
-    <main class="container">
-        <div class="card">
-            <div class="logo">404</div>
-
-            <h1>Page Not Found</h1>
-
-            <p class="subtitle">
-                Sorry! The page you are looking for doesn't exist.
-            </p>
-
-            <a href="/" class="home-button">
-                Back to Home
-            </a>
-        </div>
-    </main>
-
+  <main class="auth-shell">
+    <section class="auth-card" style="text-align: center;">
+      <div style="margin-bottom: 14px;">
+        <span class="omnis-currency-tag">404</span>
+      </div>
+      <h1 class="auth-title">Page Not Found</h1>
+      <p class="auth-subtitle" style="margin-bottom: 22px;">
+        Sorry! The page you are looking for doesn't exist.
+      </p>
+      <a href="/" class="btn btn-primary" style="width: 100%;">Back to Home</a>
+    </section>
+  </main>
 </body>
 </html>

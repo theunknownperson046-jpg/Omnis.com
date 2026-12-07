@@ -5,3 +5,4 @@ pydantic
 itsdangerous
 python-dotenv
 python-multipart
+mysql-connector-python

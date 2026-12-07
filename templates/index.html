@@ -1,34 +1,86 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ title }}</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{{ title }} — OMNIS</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/omnis.css') }}">
 </head>
 <body>
-    <h1>{{ title }}</h1>
-    <form action="/" method="post">
-    <label>Login</label><br>
-    <input
-        type="text"
-        name="login"
-        placeholder="Red John"
-        required
-    >
-    <br><br>
-    <label>Password</label><br>
-    <input
-        type="password"
-        name="password"
-        placeholder="password"
-        required
-    >
-    <br><br>
-    <button type="submit">Verify</button>
-    </form>
-    <br>
-    {% if not verified %}
-    <p style="color: red;">{{ error }}</p>
-    {% endif %}
+  <main class="auth-shell">
+    <section class="auth-card auth-card-glass" aria-label="OMNIS Authentication">
+      <header class="auth-header">
+        <a href="/" class="omnis-brand" aria-label="OMNIS Home">
+          <span class="omnis-logo-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="12" cy="12" r="8"></circle>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+          <span class="omnis-brand-text">OMNIS</span>
+        </a>
+        <h1 class="auth-title">Welcome to OMNIS</h1>
+        <p class="auth-subtitle">Your money. Your control.</p>
+      </header>
+
+      {% if not verified and error %}
+      <div class="alert alert-error" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <form action="/" method="post" data-omnis-login-form>
+        <div class="field-group">
+          <label class="field-label" for="login-input">Account ID / Login</label>
+          <input
+            id="login-input"
+            class="field-input"
+            type="text"
+            name="login"
+            placeholder="Enter your login"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="password-input">4-Digit PIN / Password</label>
+          <input
+            id="password-input"
+            class="field-input"
+            type="password"
+            name="password"
+            placeholder="Enter PIN or password"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <div class="pin-dots" aria-hidden="true">
+          <span class="pin-dot" data-pin-dot></span>
+          <span class="pin-dot" data-pin-dot></span>
+          <span class="pin-dot" data-pin-dot></span>
+          <span class="pin-dot" data-pin-dot></span>
+        </div>
+
+        <div class="keypad" data-omnis-keypad role="group" aria-label="Numeric PIN keypad">
+          <button type="button" class="keypad-btn" data-key="1">1</button>
+          <button type="button" class="keypad-btn" data-key="2">2</button>
+          <button type="button" class="keypad-btn" data-key="3">3</button>
+          <button type="button" class="keypad-btn" data-key="4">4</button>
+          <button type="button" class="keypad-btn" data-key="5">5</button>
+          <button type="button" class="keypad-btn" data-key="6">6</button>
+          <button type="button" class="keypad-btn" data-key="7">7</button>
+          <button type="button" class="keypad-btn" data-key="8">8</button>
+          <button type="button" class="keypad-btn" data-key="9">9</button>
+          <button type="button" class="keypad-btn keypad-btn--utility" data-key="clear" aria-label="Clear digits">Clear</button>
+          <button type="button" class="keypad-btn" data-key="0">0</button>
+          <button type="button" class="keypad-btn keypad-btn--utility" data-key="backspace" aria-label="Backspace">&#9003;</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Verify &amp; Continue</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', path='js/omnis.js') }}"></script>
 </body>
 </html>

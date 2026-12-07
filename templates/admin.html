@@ -1,75 +1,157 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='css/admin.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Admin Panel — OMNIS</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/omnis.css') }}">
 </head>
 <body>
-    {% if verified%}
-    <h1>Welcome, Admin!</h1>
-    <h3>Manage Users</h3>
-    <table style="width:100%">
-        <tr>
-            <th>Login</th>
-            <th>password</th>
-            <th>balance</th>
-        </tr>
-        {% for user, balance in bal.items() %}
-        <tr>
-            <td>
-                <form action="/Cuid/{{ user }}" method="post">
-                    <input type="text" name="new_user" value="{{ user }}" placeholder="{{ user }}">
-                    <button type="submit">Change</button>
-                </form>
-            </td>
-            <td>
-                <form action="/Cpas/{{ user }}" method="post">
-                    <input type="text" name = "new_pass" placeholder="{{ user }} password">
-                    <button type="submit">Change</button>
-                </form>
-            </td>
-            <td>
-                <form action="/Cbal/{{ user }}" method="post">
-                    <input type="number" name = "new_bal" value="{{ balance }}" placeholder="{{ balance }}">
-                    <button type="submit">Change</button>
-                </form>
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
-    <br><br>
-    <footer>
-        <h3>Add a New User</h3>
-        <form action="/add_user" method="post">
-            <label>Username:</label> 
-            <input type="text" name="new_user" placeholder="New User"><br><br>
-            <label>Password:</label>
-            <input type="text" name="new_pass" placeholder="New Password"><br><br>
-            <label>Balance:</label>
-            <input type="number" name="new_bal" placeholder="New Balance"><br><br>
-            <button type="submit">Add User</button>
-        </form>
-        <br><br>
-        <h3>Delete a User</h3>
-        <form action="/delete_user" method="post">
-            <select name="user" required>
+  {% if verified %}
+  <div class="app-shell">
+    <aside class="app-sidebar" aria-label="Admin Navigation">
+      <div>
+        <a href="/admin" class="omnis-brand">
+          <span class="omnis-logo-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="12" cy="12" r="8"></circle>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+          <span class="omnis-brand-text">OMNIS</span>
+        </a>
+        <p class="auth-subtitle" style="margin-top: 8px;">Operations Console</p>
+      </div>
+
+      <form action="/logout" method="post">
+        <button type="submit" class="btn btn-ghost" style="width: 100%;">Logout</button>
+      </form>
+    </aside>
+
+    <main class="app-main">
+      <header class="top-bar">
+        <div>
+          <span class="greeting-label">Administrator</span>
+          <h1 class="greeting-name">Welcome, Admin</h1>
+        </div>
+        <div class="top-bar-actions">
+          <span class="omnis-currency-tag">OMNIS</span>
+          <form action="/logout" method="post">
+            <button type="submit" class="btn btn-ghost btn-sm">Logout</button>
+          </form>
+        </div>
+      </header>
+
+      <section class="omnis-card" aria-label="Manage Users">
+        <h2 class="section-heading">Manage Accounts</h2>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Login</th>
+                <th>Password</th>
+                <th>Balance (OMNIS)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for user, balance in uid %}
+              <tr>
+                <td>
+                  <form action="/Cuid/{{ user }}" method="post" class="inline-form">
+                    <input
+                      type="text"
+                      class="field-input"
+                      name="new_user"
+                      value="{{ user }}"
+                      placeholder="{{ user }}"
+                      required
+                    >
+                    <button type="submit" class="btn btn-secondary btn-sm">Change</button>
+                  </form>
+                </td>
+                <td>
+                  <form action="/Cpas/{{ user }}" method="post" class="inline-form">
+                    <input
+                      type="text"
+                      class="field-input"
+                      name="new_pass"
+                      placeholder="{{ user }} password"
+                    >
+                    <button type="submit" class="btn btn-secondary btn-sm">Change</button>
+                  </form>
+                </td>
+                <td>
+                  <form action="/Cbal/{{ user }}" method="post" class="inline-form">
+                    <input
+                      type="number"
+                      class="field-input"
+                      name="new_bal"
+                      value="{{ balance }}"
+                      placeholder="{{ balance }}"
+                      step="any"
+                    >
+                    <button type="submit" class="btn btn-primary btn-sm">Change</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="admin-forms-grid">
+        <section class="omnis-card" aria-label="Add New User">
+          <h2 class="section-heading">Add a New User</h2>
+          <form action="/add_user" method="post">
+            <div class="field-group">
+              <label class="field-label" for="add-user-name">Username</label>
+              <input id="add-user-name" type="text" class="field-input" name="new_user" placeholder="New User" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="add-user-pass">Password</label>
+              <input id="add-user-pass" type="text" class="field-input" name="new_pass" placeholder="New Password" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="add-user-bal">Initial Balance (OMNIS)</label>
+              <input id="add-user-bal" type="number" class="field-input" name="new_bal" placeholder="New Balance" step="any" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Add User</button>
+          </form>
+        </section>
+
+        <section class="omnis-card" aria-label="Delete User">
+          <h2 class="section-heading">Delete a User</h2>
+          <form action="/delete_user" method="post">
+            <div class="field-group">
+              <label class="field-label" for="delete-user-select">Select Account</label>
+              <select id="delete-user-select" class="field-select" name="user" required>
                 <option value="" disabled selected>-- Select user to delete --</option>
-                {% for user in uid %}
-                    <option value="{{ user }}">{{ user }}</option>
+                {% for user in people %}
+                  <option value="{{ user }}">{{ user }}</option>
                 {% endfor %}
-            </select>
-            <button type="submit">Delete</button>
-        </form>
-    </footer>
-    <form action="/logout" method="post">
-        <button class="top-right-btn">Logout</button>
-    </form>
-    {% endif %}
-    {% if not verified %}
-    <h1>Illegal Access</h1>
-    <p style="color: red;">You are not authorized to access this page.</p>
-    {% endif %}
+              </select>
+            </div>
+            <button type="submit" class="btn btn-danger-soft" style="width: 100%;">Delete</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+  {% endif %}
+
+  {% if not verified %}
+  <main class="auth-shell">
+    <section class="auth-card">
+      <div class="alert alert-error">
+        <h1 style="margin: 0 0 6px; font-size: 1.15rem;">Illegal Access</h1>
+        <p style="margin: 0;">You are not authorized to access this page.</p>
+      </div>
+      <a href="/" class="btn btn-primary" style="width: 100%;">Return to Login</a>
+    </section>
+  </main>
+  {% endif %}
+
+  <script src="{{ url_for('static', path='js/omnis.js') }}"></script>
 </body>
 </html>

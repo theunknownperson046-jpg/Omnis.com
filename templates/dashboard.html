@@ -1,42 +1,176 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ title }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{{ title }} — OMNIS</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/omnis.css') }}">
 </head>
 <body>
-    {% if verified%}
-    <h2>Welcome, {{ login }}!</h2>
-    <H3>Balance: {{ Balance }}</H3>
-    <form action="/trans" method="post">
-    <label>Transaction</label><br>
-    <select name="to" required>
-        <option value="" disabled selected>-- Select user to transfer to --</option>
-            {% for user in uid %}
-                {% if user != login %}
-                    <option value="{{ user }}">{{ user }}</option>
-                {% endif %}
-            {% endfor %}
-    </select>
-    <br><br>
-    <label>Amount</label><br>
-    <input
-        type="Number"
-        name="amount"
-        placeholder="1000"
-        required
-    >
-    <br><br>
-    <button type="submit">Check</button>
-    </form>
-    <form action="/logout" method="post">
-        <button class="top-right-btn">Logout</button>
-    </form>
-    {% endif %}
-    {% if not verified %}
-    <h1>Illegal Access</h1>
-    <p style="color: red;">You are not authorized to access this page.</p>
-    {% endif %}
-</body> 
+  {% if verified %}
+  <div class="app-shell">
+    <aside class="app-sidebar" aria-label="Primary Navigation">
+      <div>
+        <a href="/dashboard" class="omnis-brand">
+          <span class="omnis-logo-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="12" cy="12" r="8"></circle>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+          <span class="omnis-brand-text">OMNIS</span>
+        </a>
+
+        <nav class="sidebar-nav">
+          <a href="#top" class="sidebar-link is-active">Overview</a>
+          <a href="#send-money" class="sidebar-link">Send OMNIS</a>
+          <a href="#account-summary" class="sidebar-link">Account Details</a>
+        </nav>
+      </div>
+
+      <form action="/logout" method="post">
+        <button type="submit" class="btn btn-ghost" style="width: 100%;">Logout</button>
+      </form>
+    </aside>
+
+    <main id="top" class="app-main">
+      <header class="top-bar">
+        <div class="top-bar-user">
+          <span class="avatar-badge" aria-hidden="true">{{ login[:1] | upper }}</span>
+          <div>
+            <span class="greeting-label">Welcome back</span>
+            <h1 class="greeting-name">{{ login }}</h1>
+          </div>
+        </div>
+
+        <div class="top-bar-actions">
+          <span class="omnis-currency-tag">OMNIS</span>
+          <form action="/logout" method="post">
+            <button type="submit" class="btn btn-ghost btn-sm">Logout</button>
+          </form>
+        </div>
+      </header>
+
+      <div class="dashboard-grid">
+        <div>
+          <section class="balance-card" aria-label="OMNIS Balance">
+            <div class="balance-card-top">
+              <span class="balance-label">Available OMNIS Balance</span>
+              <button type="button" class="balance-toggle" data-toggle-balance aria-pressed="false">Hide</button>
+            </div>
+            <div class="balance-value-row">
+              <p class="balance-amount" data-balance-value>{{ Balance }}</p>
+              <span class="balance-denom">OMNIS</span>
+            </div>
+          </section>
+
+          <section aria-label="Quick Actions">
+            <h2 class="section-heading">Quick Actions</h2>
+            <div class="quick-actions">
+              <a href="#send-money" class="action-tile">
+                <span class="action-icon" aria-hidden="true">&#8644;</span>
+                <span>Transfer</span>
+              </a>
+              <a href="#account-summary" class="action-tile">
+                <span class="action-icon" aria-hidden="true">&#9733;</span>
+                <span>Wallet</span>
+              </a>
+            </div>
+          </section>
+
+          <section id="send-money" class="omnis-card" aria-label="Send OMNIS">
+            <h2 class="section-heading">Send OMNIS</h2>
+            <form action="/trans" method="post" data-omnis-transfer-form>
+              <div class="field-group">
+                <label class="field-label" for="recipient-select">Recipient Account</label>
+                <select id="recipient-select" class="field-select" name="to" required>
+                  <option value="" disabled selected>-- Select user to transfer to --</option>
+                  {% for user in uid %}
+                    {% if user != login %}
+                      <option value="{{ user }}">{{ user }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="amount-input">Amount (OMNIS)</label>
+                <input
+                  id="amount-input"
+                  class="field-input amount-input"
+                  type="number"
+                  name="amount"
+                  placeholder="1000"
+                  step="any"
+                  required
+                >
+              </div>
+
+              <div class="summary-box" aria-live="polite">
+                <div class="summary-row">
+                  <span>Recipient</span>
+                  <strong data-summary-to>Not selected</strong>
+                </div>
+                <div class="summary-row">
+                  <span>Transfer Amount</span>
+                  <strong data-summary-amount>0 OMNIS</strong>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Continue &amp; Send</button>
+            </form>
+          </section>
+        </div>
+
+        <aside id="account-summary" class="omnis-card" aria-label="Account Summary">
+          <h2 class="section-heading">Account &amp; Activity</h2>
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>Account Holder</span>
+              <strong>{{ login }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Currency</span>
+              <strong>OMNIS</strong>
+            </div>
+            <div class="summary-row">
+              <span>Balance</span>
+              <strong>{{ Balance }} OMNIS</strong>
+            </div>
+          </div>
+          <p class="empty-state">
+            Live backend transaction history and notification feeds are not exposed by the current backend routes; completed transfers update your OMNIS balance directly.
+          </p>
+        </aside>
+      </div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="#top" class="bottom-nav-item is-active">
+        <span>Home</span>
+      </a>
+      <a href="#send-money" class="bottom-nav-item">
+        <span>Send</span>
+      </a>
+      <a href="#account-summary" class="bottom-nav-item">
+        <span>Wallet</span>
+      </a>
+    </nav>
+  </div>
+  {% endif %}
+
+  {% if not verified %}
+  <main class="auth-shell">
+    <section class="auth-card">
+      <div class="alert alert-error">
+        <h1 style="margin: 0 0 6px; font-size: 1.15rem;">Illegal Access</h1>
+        <p style="margin: 0;">You are not authorized to access this page.</p>
+      </div>
+      <a href="/" class="btn btn-primary" style="width: 100%;">Return to Login</a>
+    </section>
+  </main>
+  {% endif %}
+
+  <script src="{{ url_for('static', path='js/omnis.js') }}"></script>
+</body>
+</html>
