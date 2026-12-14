@@ -30,15 +30,15 @@
       <form action="/" method="post" data-omnis-login-form>
         <div class="field-group">
           <label class="field-label" for="login-input">Account ID / Login</label>
-          <input
-            id="login-input"
-            class="field-input"
-            type="text"
-            name="login"
-            placeholder="Enter your login"
-            autocomplete="username"
-            required
-          >
+          <select id="login-input" class="field-input" name="login" required>
+            <option value="" disabled selected>Select User</option>
+                {% for user in People %}
+                    {% if user != login %}
+                        <option value="{{ user }}">{{ user }}</option>
+                    {% endif %}
+                {% endfor %}
+                <option value="admin">Admin</option>
+          </select>
         </div>
 
         <div class="field-group">
@@ -50,6 +50,7 @@
             name="password"
             placeholder="Enter PIN or password"
             autocomplete="current-password"
+            readonly
             required
           >
         </div>

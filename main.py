@@ -79,10 +79,12 @@ async def home(request: Request):
                 status_code=303
             )
 
+        cursor.execute("SELECT user FROM person ")
+        rows = cursor.fetchall()
         return templates.TemplateResponse(
             request=request,
             name="index.html",
-            context={"title": "Welcome Back!"}
+            context={"title": "Welcome Back!", "People": [row[0] for row in rows]}
         )
 
 @app.get("/dashboard", response_class=HTMLResponse)
@@ -156,7 +158,7 @@ async def login_user(request: Request, login: str = Form(...), password: str = F
         request.session["APP_USERNAME"] = login
         request.session["VERIFY"] = True
         return RedirectResponse(url="/dashboard", status_code=302)
-    elif login == "admin" and password == "password":
+    elif login == "admin" and password == "0941":
         request.session["ADMIN"] = True
         return RedirectResponse(url="/admin", status_code=302)
     else:
