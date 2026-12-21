@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request, Form, Path
+from fastapi import FastAPI, Request, Form, Path, Depends, HTTPException
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse, HTMLResponse
@@ -9,8 +9,6 @@ from Initialise import create_table
 from contextlib import asynccontextmanager
 import os
 
-connection = get_connection()
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_table()
@@ -20,7 +18,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="FastAPI Learning",
     description="FastAPI application with Jinja2",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 SESSION_SECRET = os.getenv("SESSION_SECRET","ti9AOpCELi-ac82-YhWynwj7I16bgC6YqpAfQ3K4TWYKywmde2SdD5JWFq4QrSxS")
@@ -59,22 +58,32 @@ else:
 
     templates = Jinja2Templates(directory="templates")
 
-connection = get_connection()
+def get_db():
+    connection = get_connection()
 
-if connection:
-    cursor = connection.cursor()
+    if connection is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Database connection unavailable"
+        )
+
+    try:
+        yield connection
+    finally:
+        connection.close()
 
 @app.head("/")
 async def home_head():
     return Response(status_code=200)
 
 @app.get("/", response_class=HTMLResponse)
-async def home(request: Request):
-        if request.session.get("VERIFY"):
-            return RedirectResponse(
-                url="/dashboard",
-                status_code=303
-            )
+async def home(request: Request, connection = Depends(get_db)):
+    cursor = connection.cursor()
+    if request.session.get("VERIFY"):
+        return RedirectResponse(
+            url="/dashboard",
+            status_code=303
+        )
         if request.session.get("ADMIN"):
             return RedirectResponse(
                 url="/admin",
@@ -88,14 +97,16 @@ async def home(request: Request):
             name="index.html",
             context={"title": "Welcome Back!", "People": [row[0] for row in rows]}
         )
+        cursor.close()
 
 @app.get("/dashboard", response_class=HTMLResponse)
-async def dashboard(request: Request):
+async def dashboard(request: Request, connection = Depends(get_db)):
     if not request.session.get("VERIFY"):
         return RedirectResponse(
             url="/",
             status_code=303
         )
+    cursor = connection.cursor()
     username = request.session.get("APP_USERNAME")
     cursor.execute("SELECT user FROM person ")
     rows = cursor.fetchall()
@@ -106,14 +117,16 @@ async def dashboard(request: Request):
         name="dashboard.html",
         context={"verified": True, "title": "FastAPI Application", "login": request.session.get("APP_USERNAME"), "Balance": "$" + str(balance[0]), "uid" : [row[0] for row in rows]}
     )
+    cursor.close()
 
 @app.get("/admin", response_class=HTMLResponse)
-async def admin(request: Request):
+async def admin(request: Request, connection = Depends(get_db)):
     if not request.session.get("ADMIN"):
         return RedirectResponse(
             url="/",
             status_code=303
         )
+    cursor = connection.cursor()
     cursor.execute("SELECT user, bal FROM person")
     rows = cursor.fetchall()
     return templates.TemplateResponse(
@@ -121,10 +134,12 @@ async def admin(request: Request):
         name="admin.html",
         context={"verified" : True, "uid" : zip([row[0] for row in rows], [row[1] for row in rows]), "people" : [row[0] for row in rows]}
     )
+    cursor.close()
 
 @app.post("/trans")
-async def transaction(request: Request, amount: float = Form(...), to: str = Form(...)):
+async def transaction(request: Request, amount: float = Form(...), to: str = Form(...), connection = Depends(get_db)):
     username = request.session.get("APP_USERNAME")
+    cursor = connection.cursor()
     cursor.execute("SELECT user FROM person")
     rows = cursor.fetchall()
     cursor.execute(
@@ -147,10 +162,12 @@ async def transaction(request: Request, amount: float = Form(...), to: str = For
             (amount, to)
         )
     connection.commit()
+    cursor.close()
     return RedirectResponse(url="/dashboard", status_code=303)
 
 @app.post("/")
-async def login_user(request: Request, login: str = Form(...), password: str = Form(...)):
+async def login_user(request: Request, login: str = Form(...), password: str = Form(...), connection = Depends(get_db)  ):
+    cursor = connection.cursor()
     cursor.execute(
     "SELECT user, password FROM person WHERE user = %s",
     (login,)
@@ -169,6 +186,7 @@ async def login_user(request: Request, login: str = Form(...), password: str = F
             name="index.html",
             context={"title": "FastAPI Application", "error": "Invalid username or password!"}
         )
+    cursor.close()
 
 @app.post("/logout")
 async def logout(request: Request):
@@ -176,7 +194,8 @@ async def logout(request: Request):
     return RedirectResponse(url="/", status_code=303)
 
 @app.post("/Cuid/{user}")
-async def change_user_id(request: Request, new_user: str = Form(...), user : str = Path(...)):
+async def change_user_id(request: Request, new_user: str = Form(...), user : str = Path(...), connection = Depends(get_db)):
+    cursor = connection.cursor()
     cursor.execute("SELECT user FROM person")
     rows = cursor.fetchall()
     if not request.session.get("ADMIN"):
@@ -184,10 +203,12 @@ async def change_user_id(request: Request, new_user: str = Form(...), user : str
     if user in [row[0] for row in rows] and new_user not in [row[0] for row in rows]:
         cursor.execute("UPDATE person SET user = %s WHERE user = %s", (new_user, user))
         connection.commit()
+    cursor.close()
     return RedirectResponse(url="/admin", status_code=303)
 
 @app.post("/Cpas/{user}")
-async def change_pass(request: Request, new_pass: str = Form(...), user : str = Path(...)):
+async def change_pass(request: Request, new_pass: str = Form(...), user : str = Path(...), connection = Depends(get_db)):
+    cursor = connection.cursor()
     if not request.session.get("ADMIN"):
         return RedirectResponse(url="/", status_code=303)
     cursor.execute("SELECT user FROM person")
@@ -195,10 +216,12 @@ async def change_pass(request: Request, new_pass: str = Form(...), user : str = 
     if user in [row[0] for row in rows]:
         cursor.execute("UPDATE person SET password = %s WHERE user = %s", (new_pass, user))
         connection.commit()
+    cursor.close()
     return RedirectResponse(url="/admin", status_code=303)
 
 @app.post("/Cbal/{user}")
-async def change_bal(request: Request, new_bal: float = Form(...), user : str = Path(...)):
+async def change_bal(request: Request, new_bal: float = Form(...), user : str = Path(...), connection = Depends(get_db)):
+    cursor = connection.cursor()
     if not request.session.get("ADMIN"):
         return RedirectResponse(url="/", status_code=303)
     cursor.execute("SELECT user FROM person")
@@ -206,10 +229,12 @@ async def change_bal(request: Request, new_bal: float = Form(...), user : str = 
     if user in [row[0] for row in rows]:
         cursor.execute("UPDATE person SET bal = %s WHERE user = %s", (new_bal, user))
         connection.commit()
+    cursor.close()
     return RedirectResponse(url="/admin", status_code=303)
 
 @app.post("/add_user")
-async def add_user(request: Request, new_user: str = Form(...), new_pass: str = Form(...), new_bal: float = Form(...)):
+async def add_user(request: Request, new_user: str = Form(...), new_pass: str = Form(...), new_bal: float = Form(...), connection = Depends(get_db)):
+    cursor = connection.cursor()
     if not request.session.get("ADMIN"):
         return RedirectResponse(url="/", status_code=303)
     cursor.execute("SELECT user FROM person")
@@ -223,10 +248,12 @@ async def add_user(request: Request, new_user: str = Form(...), new_pass: str = 
             (new_user, new_pass, new_bal)
         )
         connection.commit()
+    cursor.close()
     return RedirectResponse(url="/admin", status_code=303)
 
 @app.post("/delete_user")
-async def delete_user(request: Request, user: str = Form(...)):
+async def delete_user(request: Request, user: str = Form(...), connection = Depends(get_db)):
+    cursor = connection.cursor()
     if not request.session.get("ADMIN"):
         return RedirectResponse(url="/", status_code=303)
     cursor.execute("SELECT user FROM person")
@@ -234,6 +261,7 @@ async def delete_user(request: Request, user: str = Form(...)):
     if user in [row[0] for row in rows]:
         cursor.execute("DELETE FROM person WHERE user = %s", (user,))
         connection.commit()
+    cursor.close()
     return RedirectResponse(url="/admin", status_code=303)
 
 @app.get("/api/status")
