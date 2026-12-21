@@ -6,7 +6,7 @@ test = False
 
 def get_connection():
     try:
-        if test == False:
+        if test == True:
             connection = mysql.connector.connect(
                 host="localhost",
                 user="root",
