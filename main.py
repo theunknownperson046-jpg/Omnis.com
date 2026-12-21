@@ -34,7 +34,7 @@ app.add_middleware(
     https_only=os.getenv("ENVIRONMENT") == "production"
 )
 
-test = False
+test = True
 
 USERNAME = os.getenv("APP_USERNAME")
 PASSWORD = os.getenv("APP_PASSWORD")
