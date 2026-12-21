@@ -59,6 +59,8 @@ else:
 
     templates = Jinja2Templates(directory="templates")
 
+connection = get_connection()
+
 if connection:
     cursor = connection.cursor()
 
