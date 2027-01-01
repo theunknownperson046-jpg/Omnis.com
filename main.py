@@ -33,7 +33,7 @@ app.add_middleware(
     https_only=os.getenv("ENVIRONMENT") == "production"
 )
 
-test = True
+test = os.getenv("test", "True") == "True"
 
 USERNAME = os.getenv("APP_USERNAME")
 PASSWORD = os.getenv("APP_PASSWORD")
@@ -90,14 +90,14 @@ async def home(request: Request, connection = Depends(get_db)):
                 status_code=303
             )
 
-        cursor.execute("SELECT user FROM person ")
-        rows = cursor.fetchall()
-        return templates.TemplateResponse(
-            request=request,
-            name="index.html",
-            context={"title": "Welcome Back!", "People": [row[0] for row in rows]}
-        )
-        cursor.close()
+    cursor.execute("SELECT user FROM person ")
+    rows = cursor.fetchall()
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"title": "Welcome Back!", "People": [row[0] for row in rows]}
+    )
+    cursor.close()
 
 @app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard(request: Request, connection = Depends(get_db)):
